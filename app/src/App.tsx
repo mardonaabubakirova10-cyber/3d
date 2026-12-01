@@ -2,20 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import { makeTwoRoomApartment } from './core/fixtures'
 import { CATEGORY_NAMES } from './core/catalog'
 import { formatHour, TIME_PRESETS } from './core/daylight'
-import { materialById, MATERIALS, setSurfaceMaterial, surfaceMaterialId, surfaceTitle } from './core/finishes'
-import { FLOOR_KINDS, floorTitle, setFloorCovering } from './core/floors'
+import { materialById, setSurfaceMaterial, surfaceMaterialId, surfaceTitle } from './core/finishes'
+import { floorTitle } from './core/floors'
 import { byId } from './core/geometry'
 import { MAX_LIGHTS, roomLights } from './core/lights'
 import { TECH_CATALOG, techItem, USER_ITEMS } from './core/techCatalog'
-import type { CatalogItem, FloorCovering } from './core/types'
+import type { CatalogItem } from './core/types'
 import { editorStore, useEditor, type Stage } from './state/editorStore'
 import { parseAreaInput } from './core/layoutSelect'
 import {
   addAtFreeSpot, beginCatalogDrag, cancelDrag, deleteSelected, endDrag, nudgeSelected, rotateSelected, toggleLamp, toggleRoomLight,
 } from './state/placementActions'
+import { applyFloor } from './state/finishActions'
 import { projectStore, selectApartment, selectCanRedo, selectCanUndo, useProject } from './state/projectStore'
 import { PlanSvg } from './view/PlanSvg'
 import { QualityShot } from './view/QualityShot'
+import { FloorSwatches, MaterialSwatches, TopPicker } from './view/TopPicker'
+import { Walk } from './view/Walk'
 import { retryModels } from './view/live'
 import { Room3D } from './view/Room3D'
 import { LayoutScreen, ParamsScreen } from './view/StartScreens'
@@ -74,7 +77,8 @@ function redo() {
 
 export default function App() {
   const stage = useEditor((s) => s.stage)
-  const editable = stage === 'setup' || stage === 'interior'
+  const walking = useEditor((s) => s.walking) && stage === 'interior'
+  const editable = (stage === 'setup' || stage === 'interior') && !walking
 
   // Сравнивается код физической клавиши, а не буква: в русской раскладке Z даёт «я», а R — «к».
   useEffect(() => {
@@ -91,9 +95,9 @@ export default function App() {
   }, [editable])
 
   return (
-    <div className={stage === 'interior' ? 'app' : 'app flow'}>
+    <div className={stage === 'interior' && !walking ? 'app' : 'app flow'}>
       <header className="topbar">
-        <span className="brand">Планировщик квартиры</span>
+        <span className="brand"><span aria-hidden="true">🏡 </span>Планировщик квартиры</span>
         <Stepper />
         <span className="spacer" />
         {editable && <HistoryButtons />}
@@ -101,7 +105,7 @@ export default function App() {
       {stage === 'params' && <ParamsScreen />}
       {stage === 'layout' && <LayoutScreen />}
       {stage === 'setup' && <SetupScreen />}
-      {stage === 'interior' && <Interior />}
+      {stage === 'interior' && (walking ? <Walk /> : <Interior />)}
     </div>
   )
 }
@@ -203,20 +207,7 @@ function SurfacePanel({ roomId, wallId }: { roomId: string; wallId: string }) {
     <section className="panel surface" data-testid="surface-panel" aria-label="Отделка стены">
       <h2>{surfaceTitle(apt, roomId, wallId)}</h2>
       <p className="muted">Сейчас: <b data-testid="surface-current">{materialById(current)?.name ?? 'Без отделки'}</b></p>
-      {([['paint', 'Краска'], ['wallpaper', 'Обои']] as const).map(([kind, title]) => (
-        <div key={kind}>
-          <h3>{title}</h3>
-          <div className="swatches">
-            {MATERIALS.filter((m) => m.kind === kind).map((m) => (
-              <button
-                key={m.id} className={m.id === current ? 'swatch active' : 'swatch'} aria-label={`${title}: ${m.name}`} title={m.name}
-                aria-pressed={m.id === current} onClick={() => apply(m.id)}
-                style={{ background: m.accentHex ? `repeating-linear-gradient(45deg, ${m.colorHex} 0 6px, ${m.accentHex} 6px 10px)` : m.colorHex }}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
+      <MaterialSwatches current={current} apply={apply} />
       <div className="actions">
         <button disabled={!current} onClick={() => apply(null)}>Убрать отделку</button>
         <button onClick={() => editorStore.getState().selectSurface(null)}>Закрыть</button>
@@ -229,33 +220,13 @@ function FloorPanel({ roomId }: { roomId: string }) {
   const apt = useProject(selectApartment)
   const room = byId(apt.rooms, roomId)
   const current = room?.floor ?? null
-  const apply = (floor: FloorCovering | null) => {
-    if (floor?.kind !== current?.kind || floor?.colorId !== current?.colorId) {
-      projectStore.getState().tryApply(setFloorCovering(roomId, floor))
-    }
-  }
   return (
     <section className="panel surface" data-testid="floor-panel" aria-label="Покрытие пола">
       <h2>Пол: {room?.name}</h2>
       <p className="muted">Сейчас: <b data-testid="floor-current">{floorTitle(current)}</b></p>
-      {FLOOR_KINDS.map((kind) => (
-        <div key={kind.id}>
-          <h3>{kind.name}</h3>
-          <div className="swatches">
-            {kind.colors.map((c) => {
-              const active = current?.kind === kind.id && current.colorId === c.id
-              return (
-                <button
-                  key={c.id} className={active ? 'swatch active' : 'swatch'} aria-label={`${kind.name}: ${c.name}`} title={c.name}
-                  aria-pressed={active} onClick={() => apply({ kind: kind.id, colorId: c.id })} style={{ background: c.colorHex }}
-                />
-              )
-            })}
-          </div>
-        </div>
-      ))}
+      <FloorSwatches current={current} apply={(f) => applyFloor(roomId, f)} />
       <div className="actions">
-        <button disabled={!current} onClick={() => apply(null)}>Убрать покрытие</button>
+        <button disabled={!current} onClick={() => applyFloor(roomId, null)}>Убрать покрытие</button>
         <button onClick={() => editorStore.getState().setFloorPanel(false)}>Закрыть</button>
       </div>
     </section>
@@ -270,6 +241,16 @@ function Toolbar({ roomId, onShot }: { roomId: string; onShot: () => void }) {
   const lights = roomLights(apt, roomId, techItem)
   return (
     <div className="toolbar" role="toolbar" aria-label="Вид и освещение">
+      <TopPicker roomId={roomId} Card={CatalogCard}>
+        {HAS_WEBGL && (
+          <>
+            <button className="walk-open" data-testid="walk-open" onClick={() => { cancelDrag(); editorStore.getState().setWalking(true) }}>
+              <span aria-hidden="true">🚶 </span>Прогулка
+            </button>
+            <button className="primary" data-testid="shot-open" onClick={onShot}><span aria-hidden="true">📸 </span>Качественный снимок</button>
+          </>
+        )}
+      </TopPicker>
       <button data-testid="back-to-setup" onClick={() => editorStore.getState().setStage('setup')}>← Размеры квартиры</button>
       <button data-testid="plan-scope" onClick={() => editorStore.getState().setPlanScope(scope === 'room' ? 'all' : 'room')}>
         {scope === 'room' ? 'Вся квартира' : 'Только комната'}
@@ -292,8 +273,6 @@ function Toolbar({ roomId, onShot }: { roomId: string; onShot: () => void }) {
           >{p.name}</button>
         ))}
       </div>
-      <span className="spacer" />
-      {HAS_WEBGL && <button className="primary" data-testid="shot-open" onClick={onShot}>Качественный снимок</button>}
       {lights.overflow > 0 && (
         <p className="error wide" role="status" data-testid="light-overflow">
           Одновременно светят не больше {MAX_LIGHTS} источников: ещё {lights.overflow} включённых не горит.

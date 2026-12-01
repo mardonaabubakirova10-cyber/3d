@@ -27,7 +27,7 @@ const dev = () => window as unknown as { __modelCm?: Record<string, number[]>; _
  * Реальная модель, нормализованная один раз: масштаб считается по измеренной ширине и размеру каталога,
  * начало координат — центр основания (SPEC §5.5, AC-02). Геометрия и текстуры общие для всех копий.
  */
-function ModelMesh({ item }: { item: CatalogItem }) {
+export function ModelMesh({ item }: { item: CatalogItem }) {
   const gltf = useGLTF(item.modelUrl)
   const obj = useMemo(() => {
     const clone = gltf.scene.clone(true)
@@ -52,7 +52,7 @@ function ModelMesh({ item }: { item: CatalogItem }) {
 }
 
 /** Ошибка одной модели не ломает редактор: сообщение и повтор загрузки (13.6, AC-13). */
-class ModelBoundary extends Component<{ item: CatalogItem; fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+export class ModelBoundary extends Component<{ item: CatalogItem; fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
@@ -110,14 +110,14 @@ function Item({ it, frame, invalid, ring, toCm }: {
       ) : (
         <ProceduralModel item={item} lit={it.lit} />
       )}
-      {frame && box(invalid ? '#c93434' : '#2457f5', invalid ? 0.45 : 0.14)}
+      {frame && box(invalid ? '#c93434' : '#5b3df5', invalid ? 0.45 : 0.14)}
       {ring && it.instanceId && (
         <mesh
           position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} userData={{ noTrace: true }}
           onPointerDown={(e) => { e.stopPropagation(); beginDrag(it.instanceId!, toCm(e), 'rotate') }}
         >
           <torusGeometry args={[radius, 0.025, 8, 64]} />
-          <meshBasicMaterial color="#2457f5" />
+          <meshBasicMaterial color="#5b3df5" />
         </mesh>
       )}
     </group>
@@ -125,7 +125,7 @@ function Item({ it, frame, invalid, ring, toCm }: {
 }
 
 /** Отражения без загрузки файлов: процедурное окружение three.js. */
-function Environment({ strength }: { strength: number }) {
+export function Environment({ strength }: { strength: number }) {
   const get = useThree((s) => s.get)
   useEffect(() => {
     const { gl, scene } = get()
@@ -156,7 +156,7 @@ function floorGeometry(widthCm: number, depthCm: number, covering: FloorCovering
 }
 
 /** Пол по чистовому прямоугольнику комнаты; UV растянуты так, что повтор покрытия имеет размер в см. */
-function Floor({ covering, widthCm, depthCm, position }: {
+export function Floor({ covering, widthCm, depthCm, position }: {
   covering: FloorCovering | null; widthCm: number; depthCm: number; position: [number, number, number]
 }) {
   const info = floorInfo(covering)
@@ -173,7 +173,7 @@ function Floor({ covering, widthCm, depthCm, position }: {
   )
 }
 
-function Sun({ light, cx, cz }: { light: Daylight; cx: number; cz: number }) {
+export function Sun({ light, cx, cz }: { light: Daylight; cx: number; cz: number }) {
   const [sun] = useState(() => new DirectionalLight())
   const [x, y, z] = light.direction
   return (
@@ -390,7 +390,7 @@ export function Room3D({ roomId }: { roomId: string }) {
     <Canvas
       data-testid="scene3d"
       shadows="percentage"
-      style={{ background: 'linear-gradient(#f7f9fc, #e8edf4)' }}
+      style={{ background: 'linear-gradient(#e0f0ff, #f3e8ff 60%, #ffe9f1)' }}
       camera={{ fov: 45, near: 0.05, far: 200 }}
       onPointerLeave={leaveDrag}
     >

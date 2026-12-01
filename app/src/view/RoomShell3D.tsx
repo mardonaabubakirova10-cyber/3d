@@ -81,9 +81,11 @@ function frameRects({ u0, u1, y0, y1, opening }: ShellOpening): WallRect[] {
   return rects
 }
 
-function Door({ side, hole, hidden, onOpen }: { side: RoomSide; hole: ShellOpening; hidden: boolean; onOpen: (h: ShellOpening) => void }) {
+function Door({ side, hole, hidden, open, onOpen }: {
+  side: RoomSide; hole: ShellOpening; hidden: boolean; open: boolean; onOpen: (h: ShellOpening) => void
+}) {
   const [hover, setHover] = useState(false)
-  const frame = hover ? '#2457f5' : '#7a869a'
+  const frame = hover ? '#5b3df5' : '#7a869a'
   const threshold = place(side, { u0: hole.u0, u1: hole.u1, y0: 0, y1: 1.5 }, -14, 0)
   const setCursor = (on: boolean) => {
     setHover(on)
@@ -93,20 +95,21 @@ function Door({ side, hole, hidden, onOpen }: { side: RoomSide; hole: ShellOpeni
     <group
       name={`door-${hole.opening.id}`}
       // перетаскивание камеры, начатое на двери, переходом не считается
-      onClick={(e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); if (e.delta < 5) { setCursor(false); onOpen(hole) } }}
-      onPointerOver={(e) => { e.stopPropagation(); setCursor(true) }}
+      onClick={(e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); if (!open && e.delta < 5) { setCursor(false); onOpen(hole) } }}
+      onPointerOver={(e) => { e.stopPropagation(); if (!open) setCursor(true) }}
       onPointerOut={() => setCursor(false)}
     >
       {frameRects(hole).map((r, i) => <Bar key={i} side={side} rect={r} from={-1} to={hidden ? 4 : side.thicknessCm} color={frame} />)}
-      {!hidden && (
+      {/* в прогулке проёмы без створок; входная дверь остаётся закрытой */}
+      {!hidden && !(open && hole.leadsTo) && (
         <Bar
-          side={side} from={Math.max(0, side.thicknessCm - 4)} to={side.thicknessCm} color={hover ? '#9db3f7' : '#b89b7a'}
+          side={side} from={Math.max(0, side.thicknessCm - 4)} to={side.thicknessCm} color={hover ? '#b3a5fb' : '#b89b7a'}
           rect={{ u0: hole.u0 + FRAME_CM, u1: hole.u1 - FRAME_CM, y0: 0, y1: hole.y1 - FRAME_CM }}
         />
       )}
       <mesh position={threshold.position} userData={{ noTrace: true }}>
         <boxGeometry args={threshold.args} />
-        <meshStandardMaterial color={hover ? '#2457f5' : '#8d9bb3'} />
+        <meshStandardMaterial color={hover ? '#5b3df5' : '#8d9bb3'} />
       </mesh>
     </group>
   )
@@ -140,7 +143,7 @@ export function ShadowCaster({ position, args }: { position: [number, number, nu
   )
 }
 
-export function Walls({ shell, hidden, onOpenDoor, onSelectSurface, finishes, selectedWall, light }: {
+export function Walls({ shell, hidden, onOpenDoor, onSelectSurface, finishes, selectedWall, light, walkShared }: {
   shell: RoomShell
   hidden: string
   onOpenDoor: (h: ShellOpening) => void
@@ -149,6 +152,8 @@ export function Walls({ shell, hidden, onOpenDoor, onSelectSurface, finishes, se
   finishes: Record<string, string | null>
   selectedWall: string | null
   light: Daylight
+  /** Прогулка: общие стены двух комнат; каждая рисует свою половину толщины, чтобы грани не мерцали. */
+  walkShared?: Set<string>
 }) {
   const { net } = shell
   return (
@@ -168,7 +173,8 @@ export function Walls({ shell, hidden, onOpenDoor, onSelectSurface, finishes, se
               return (
                 <group key={i}>
                   <Bar
-                    side={side} rect={p} from={0} to={side.thicknessCm} color={selectedWall === p.wallId ? '#b9c8fb' : WALL_COLORS[side.side]}
+                    side={side} rect={p} from={0} to={walkShared?.has(p.wallId) ? side.thicknessCm / 2 : side.thicknessCm}
+                    color={selectedWall === p.wallId ? '#cbbffd' : WALL_COLORS[side.side]}
                     onClick={(e) => { e.stopPropagation(); if (e.delta < 5) onSelectSurface(p.wallId) }}
                   />
                   {material && face.u1 > face.u0 && <Face side={side} rect={face} material={material} />}
@@ -177,7 +183,7 @@ export function Walls({ shell, hidden, onOpenDoor, onSelectSurface, finishes, se
             })}
             {side.openings.map((o, i) =>
               o.opening.type === 'door'
-                ? <Door key={o.opening.id} side={side} hole={o} hidden={isHidden} onOpen={onOpenDoor} />
+                ? <Door key={o.opening.id} side={side} hole={o} hidden={isHidden} open={!!walkShared} onOpen={onOpenDoor} />
                 : !isHidden && <Window key={o.opening.id} side={side} hole={o} light={light} seed={sideIndex * 7 + i + 1} />,
             )}
           </group>

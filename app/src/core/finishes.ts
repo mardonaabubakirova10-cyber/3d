@@ -50,6 +50,15 @@ export function setSurfaceMaterial(wallId: string, roomId: string, materialId: s
   }
 }
 
+/** Один материал на все внутренние стороны комнаты — одним шагом истории; соседние комнаты не меняются. */
+export function setRoomMaterial(roomId: string, materialId: string | null): ChangeRecipe {
+  return (draft) => {
+    const room = byId(draft.rooms, roomId)
+    if (!room) throw new Error('Такой комнаты нет')
+    for (const { wallId } of room.boundary) setSurfaceMaterial(wallId, roomId, materialId)(draft)
+  }
+}
+
 /** Отрезок внутренней поверхности стены на плане комнаты (по чистовому прямоугольнику). */
 export interface SurfaceLine {
   wallId: string

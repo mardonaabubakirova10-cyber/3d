@@ -27,7 +27,7 @@ export function ApartmentThumb({ apt, testId, labels = true }: { apt: Apartment;
       {apt.rooms.map((r) => {
         const n = roomNetRect(apt, r)
         if (!n) return null
-        return <rect key={r.id} x={n.minX} y={n.minZ} width={n.maxX - n.minX} height={n.maxZ - n.minZ} fill="var(--surface)" />
+        return <rect key={r.id} x={n.minX} y={n.minZ} width={n.maxX - n.minX} height={n.maxZ - n.minZ} fill={`var(--room-${r.type}, var(--surface))`} />
       })}
       {apt.openings.map((o) => {
         const w = byId(apt.walls, o.wallId)

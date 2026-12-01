@@ -214,7 +214,7 @@ export function PlanSvg({ roomId, setup }: { roomId: string; setup?: PlanSetup }
               data-testid={active ? 'plan-floor' : `plan-floor-${room.id}`}
               data-floor={covering ? `${covering.kind.id}:${covering.color.id}` : ''}
               x={net.minX} y={net.minZ} width={rectWidthCm(net)} height={rectDepthCm(net)}
-              fill="var(--surface)" stroke={active ? 'var(--accent)' : 'var(--border-strong)'} strokeWidth={active ? 3 : 1.5}
+              fill={`var(--room-${room.type}, var(--surface))`} stroke={active ? 'var(--accent)' : 'var(--border-strong)'} strokeWidth={active ? 3 : 1.5}
               vectorEffect="non-scaling-stroke"
             />
             {covering && (

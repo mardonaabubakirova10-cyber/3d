@@ -44,6 +44,9 @@ export interface EditorState {
   /** План интерьера: крупно комната или вся квартира (SPEC §10.1). */
   planScope: 'room' | 'all'
   setPlanScope: (scope: 'room' | 'all') => void
+  /** Режим «Прогулка» (D-17): вид, а не часть проекта. */
+  walking: boolean
+  setWalking: (walking: boolean) => void
   /** Модели, которые не удалось загрузить; номер попытки заставляет загрузить заново (13.6). */
   modelErrors: string[]
   modelAttempt: number
@@ -86,6 +89,8 @@ export function createEditorStore() {
     setFloorPanel: (floorPanel) => set((s) => ({ floorPanel, selectedWallSurface: floorPanel ? null : s.selectedWallSurface })),
     planScope: 'room',
     setPlanScope: (planScope) => set({ planScope }),
+    walking: false,
+    setWalking: (walking) => set({ walking }),
     modelErrors: [],
     modelAttempt: 0,
     setModelError: (id) => set((s) => (s.modelErrors.includes(id) ? s : { modelErrors: [...s.modelErrors, id] })),
@@ -99,7 +104,7 @@ export function createEditorStore() {
     setStartAreaText: (startAreaText) => set({ startAreaText }),
     setLoadedLayout: (loadedLayoutId) => set({ loadedLayoutId }),
     setPendingLayout: (pendingLayoutId) => set({ pendingLayoutId }),
-    setStage: (stage) => set({ stage }),
+    setStage: (stage) => set({ stage, walking: false }),
     // Смена комнаты сбрасывает выбор (SPEC §14).
     entryOpeningId: null,
     setActiveRoom: (activeRoomId, entryOpeningId = null) => set({ activeRoomId, entryOpeningId, selectedIds: [], selectedWallSurface: null }),
