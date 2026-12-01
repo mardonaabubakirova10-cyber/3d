@@ -1,0 +1,206 @@
+[
+ {
+  "name": "bar_chair_round_01",
+  "drawn": 14499,
+  "differingPct": 0.01373291015625,
+  "mean": 0.026519775390625
+ },
+ {
+  "name": "ClassicConsole_01",
+  "drawn": 12754,
+  "differingPct": 0.01373291015625,
+  "mean": 0.0279541015625
+ },
+ {
+  "name": "ClassicNightstand_01",
+  "drawn": 26847,
+  "differingPct": 0.0152587890625,
+  "mean": 0.0290374755859375
+ },
+ {
+  "name": "dining_chair_02",
+  "drawn": 15383,
+  "differingPct": 0.01068115234375,
+  "mean": 0.01666259765625
+ },
+ {
+  "name": "dining_table",
+  "drawn": 11374,
+  "differingPct": 0.00457763671875,
+  "mean": 0.0165557861328125
+ },
+ {
+  "name": "drawer_cabinet",
+  "drawn": 16661,
+  "differingPct": 0.01678466796875,
+  "mean": 0.0267333984375
+ },
+ {
+  "name": "electric_stove",
+  "drawn": 30147,
+  "differingPct": 0.01373291015625,
+  "mean": 0.0432586669921875
+ },
+ {
+  "name": "GothicBed_01",
+  "drawn": 18089,
+  "differingPct": 0.01068115234375,
+  "mean": 0.015838623046875
+ },
+ {
+  "name": "mid_century_lounge_chair",
+  "drawn": 14904,
+  "differingPct": 0.006103515625,
+  "mean": 0.0148162841796875
+ },
+ {
+  "name": "modern_coffee_table_02",
+  "drawn": 22951,
+  "differingPct": 0.0335693359375,
+  "mean": 0.014862060546875
+ },
+ {
+  "name": "modern_wooden_cabinet",
+  "drawn": 15499,
+  "differingPct": 0.03509521484375,
+  "mean": 0.034454345703125
+ },
+ {
+  "name": "old_bed_frame",
+  "drawn": 5308,
+  "differingPct": 0,
+  "mean": 0
+ },
+ {
+  "name": "Ottoman_01",
+  "drawn": 25552,
+  "differingPct": 0.0030517578125,
+  "mean": 0.009613037109375
+ },
+ {
+  "name": "painted_wooden_bench",
+  "drawn": 25862,
+  "differingPct": 0.0091552734375,
+  "mean": 0.0165252685546875
+ },
+ {
+  "name": "painted_wooden_cabinet",
+  "drawn": 28386,
+  "differingPct": 0.01678466796875,
+  "mean": 0.059234619140625
+ },
+ {
+  "name": "painted_wooden_chair_01",
+  "drawn": 11611,
+  "differingPct": 0.00762939453125,
+  "mean": 0.0121002197265625
+ },
+ {
+  "name": "painted_wooden_nightstand",
+  "drawn": 17229,
+  "differingPct": 0.01220703125,
+  "mean": 0.0241241455078125
+ },
+ {
+  "name": "potted_plant_01",
+  "drawn": 9788,
+  "differingPct": 0.02899169921875,
+  "mean": 0.0589599609375
+ },
+ {
+  "name": "round_wooden_table_01",
+  "drawn": 9333,
+  "differingPct": 0.0030517578125,
+  "mean": 0.0046234130859375
+ },
+ {
+  "name": "round_wooden_table_02",
+  "drawn": 13946,
+  "differingPct": 0.006103515625,
+  "mean": 0.0110931396484375
+ },
+ {
+  "name": "side_table_01",
+  "drawn": 30857,
+  "differingPct": 0.0091552734375,
+  "mean": 0.0399017333984375
+ },
+ {
+  "name": "Sofa_01",
+  "drawn": 20636,
+  "differingPct": 0.0030517578125,
+  "mean": 0.016815185546875
+ },
+ {
+  "name": "sofa_03",
+  "drawn": 18469,
+  "differingPct": 0.006103515625,
+  "mean": 0.0207977294921875
+ },
+ {
+  "name": "Television_01",
+  "drawn": 26695,
+  "differingPct": 0,
+  "mean": 0
+ },
+ {
+  "name": "vintage_day_bed",
+  "drawn": 20151,
+  "differingPct": 0.00762939453125,
+  "mean": 0.041656494140625
+ },
+ {
+  "name": "wicker_basket_01",
+  "drawn": 18694,
+  "differingPct": 0.08697509765625,
+  "mean": 0.131805419921875
+ },
+ {
+  "name": "wicker_basket_02",
+  "drawn": 14910,
+  "differingPct": 0.0091552734375,
+  "mean": 0.0406036376953125
+ },
+ {
+  "name": "wooden_bookshelf_worn",
+  "drawn": 25464,
+  "differingPct": 0.04425048828125,
+  "mean": 0.0928802490234375
+ },
+ {
+  "name": "wooden_display_shelves_01",
+  "drawn": 24806,
+  "differingPct": 0.006103515625,
+  "mean": 0.0270233154296875
+ },
+ {
+  "name": "wooden_stool_01",
+  "drawn": 9848,
+  "differingPct": 0.0091552734375,
+  "mean": 0.02227783203125
+ },
+ {
+  "name": "wooden_table_02",
+  "drawn": 13474,
+  "differingPct": 0.00152587890625,
+  "mean": 0.0115966796875
+ },
+ {
+  "name": "modern_arm_chair_01",
+  "drawn": 17488,
+  "differingPct": 0.00457763671875,
+  "mean": 0.2483367919921875
+ },
+ {
+  "name": "modern_coffee_table_01",
+  "drawn": 14225,
+  "differingPct": 0.00457763671875,
+  "mean": 0.2364654541015625
+ },
+ {
+  "name": "sofa_02",
+  "drawn": 17721,
+  "differingPct": 0.00152587890625,
+  "mean": 0.2021942138671875
+ }
+]
