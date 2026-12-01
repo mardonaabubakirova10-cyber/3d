@@ -1,0 +1,24 @@
+[
+  {
+    "browser": "chrome",
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+    "readyMs": 656,
+    "modelsMs": 577,
+    "frames": 550,
+    "fpsAvg": 75,
+    "frameP95Ms": 13.5,
+    "jsHeapMB": 57
+  },
+  {
+    "browser": "msedge",
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC5) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+    "readyMs": 719,
+    "modelsMs": 609,
+    "frames": 538,
+    "fpsAvg": 75,
+    "frameP95Ms": 13.5,
+    "jsHeapMB": 52
+  }
+]
