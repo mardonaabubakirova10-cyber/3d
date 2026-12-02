@@ -13,6 +13,7 @@ async function openInterior(page: Page) {
   await page.getByTestId('layout-2A').getByRole('button', { name: 'Выбрать эту схему' }).click()
   await page.getByRole('button', { name: 'Далее: интерьер' }).click()
   await page.getByTestId('scene3d').waitFor()
+  await page.waitForFunction(() => '__scene' in window) // сцену публикует эффект после первого кадра
 }
 
 test('выключатель комнаты: переключается, входит в историю, сохраняется при переходе между комнатами (21.1)', async ({ page }) => {

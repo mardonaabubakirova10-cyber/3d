@@ -169,7 +169,7 @@ function Player({ walker: w, keys, onRoom }: { walker: Walker; keys: RefObject<S
   return (
     <>
       {Array.from({ length: MAX_LIGHTS }, (_, i) => (
-        <pointLight key={i} ref={(l) => { lamps.current[i] = l }} color="#ffd6a3" intensity={0} distance={7} castShadow={i < 2} shadow-bias={-0.002} />
+        <pointLight key={i} ref={(l) => { lamps.current[i] = l }} color="#ffd6a3" intensity={0} distance={7} castShadow={i < 1} shadow-bias={-0.002} />
       ))}
     </>
   )
