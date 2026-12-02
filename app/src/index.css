@@ -280,3 +280,11 @@ button.on { background: var(--accent-soft); border-color: var(--accent); color: 
   .time input { width: 90px; }
   .views { gap: var(--space-2); padding: var(--space-2); }
 }
+
+/* Проект: сохранение, открытие, восстановление */
+.project-menu { margin-left: var(--space-2); display: flex; align-items: center; gap: var(--space-2); }
+.topbar .project-menu button { background: rgb(255 255 255 / 0.16); border-color: rgb(255 255 255 / 0.45); color: var(--accent-contrast); }
+.topbar .project-menu button:disabled { opacity: .6; }
+.project-error { background: var(--surface); color: #b3261e; border-radius: 8px; padding: 4px 10px; font-size: 13px; }
+.restore-banner { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-3) auto 0; padding: 10px 16px; max-width: 720px;
+  background: var(--surface); border: 1px solid var(--border, #d0d7de); border-radius: 12px; box-shadow: var(--shadow); }

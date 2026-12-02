@@ -3,6 +3,9 @@ import type { CatalogItem, Collider, RoomType } from './types'
 // Каталог помещений (этап 13). Модели Poly Haven (CC0) и собственные простые модели, построенные кодом.
 // Размеры моделей из файлов проверяются тестом models.test.ts; источники — ASSETS.md.
 
+/** Корень сайта: «/» локально и «/<репозиторий>/» на GitHub Pages. */
+const BASE = import.meta.env.BASE_URL
+
 const LIVING: RoomType[] = ['living', 'kitchenLiving']
 const BED: RoomType[] = ['bedroom']
 const KITCHEN: RoomType[] = ['kitchen', 'kitchenLiving']
@@ -32,7 +35,7 @@ const model = (
   extra: Partial<CatalogItem> = {},
 ): CatalogItem => ({
   id, version: 1, name, category, roomTypes, widthCm, depthCm, heightCm, layer: 'item', mount: 'floor',
-  modelUrl: `/models/${id}/${id}.gltf`, previewUrl: `/previews/${id}.png`,
+  modelUrl: `${BASE}models/${id}/${id}.gltf`, previewUrl: `${BASE}previews/${id}.png`,
   license: 'CC0', source: `https://polyhaven.com/a/${id}`, ...extra,
 })
 
@@ -41,7 +44,7 @@ const own = (
   extra: Partial<CatalogItem> = {},
 ): CatalogItem => ({
   id, version: 1, name, category, roomTypes, widthCm, depthCm, heightCm, layer: 'item', mount: 'floor',
-  modelUrl: '', procedural: id, previewUrl: `/previews/${id}.png`, license: 'own', source: 'построено кодом (ProceduralModel.tsx)', ...extra,
+  modelUrl: '', procedural: id, previewUrl: `${BASE}previews/${id}.png`, license: 'own', source: 'построено кодом (ProceduralModel.tsx)', ...extra,
 })
 
 export const HAVEN_ITEMS: CatalogItem[] = [

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { makeTwoRoomApartment } from './core/fixtures'
 import { CATEGORY_NAMES } from './core/catalog'
 import { formatHour, TIME_PRESETS } from './core/daylight'
@@ -16,13 +16,18 @@ import {
 import { applyFloor } from './state/finishActions'
 import { projectStore, selectApartment, selectCanRedo, selectCanUndo, useProject } from './state/projectStore'
 import { PlanSvg } from './view/PlanSvg'
-import { QualityShot } from './view/QualityShot'
 import { FloorSwatches, MaterialSwatches, TopPicker } from './view/TopPicker'
-import { Walk } from './view/Walk'
 import { retryModels } from './view/live'
 import { Room3D } from './view/Room3D'
 import { LayoutScreen, ParamsScreen } from './view/StartScreens'
 import { SetupScreen } from './view/SetupScreen'
+import { ProjectMenu, RestoreBanner } from './view/ProjectMenu'
+import { startAutosave } from './state/persist'
+
+// Тяжёлые режимы грузятся только при открытии: прогулка и path tracing не замедляют первый запуск.
+const Walk = lazy(() => import('./view/Walk').then((m) => ({ default: m.Walk })))
+const QualityShot = lazy(() => import('./view/QualityShot').then((m) => ({ default: m.QualityShot })))
+const loading = <p className="muted" role="status" style={{ padding: 16 }}>Загрузка…</p>
 
 // Техническая сцена этапов 4–6 (тестовая квартира) доступна по адресу /?tech и нужна для автотестов;
 // обычный запуск начинается со стартового сценария (этап 7).
@@ -80,6 +85,8 @@ export default function App() {
   const walking = useEditor((s) => s.walking) && stage === 'interior'
   const editable = (stage === 'setup' || stage === 'interior') && !walking
 
+  useEffect(() => (TECH ? undefined : startAutosave()), [])
+
   // Сравнивается код физической клавиши, а не буква: в русской раскладке Z даёт «я», а R — «к».
   useEffect(() => {
     if (!editable) return
@@ -101,11 +108,13 @@ export default function App() {
         <Stepper />
         <span className="spacer" />
         {editable && <HistoryButtons />}
+        {!TECH && <ProjectMenu />}
       </header>
+      {stage === 'params' && !TECH && <RestoreBanner />}
       {stage === 'params' && <ParamsScreen />}
       {stage === 'layout' && <LayoutScreen />}
       {stage === 'setup' && <SetupScreen />}
-      {stage === 'interior' && (walking ? <Walk /> : <Interior />)}
+      {stage === 'interior' && (walking ? <Suspense fallback={loading}><Walk /></Suspense> : <Interior />)}
     </div>
   )
 }
@@ -353,7 +362,7 @@ function Interior() {
                   3D недоступно: браузер не поддерживает WebGL или аппаратное ускорение выключено. План и расстановка работают.
                 </p>
               )}
-              {shot && <QualityShot onClose={() => setShot(false)} />}
+              {shot && <Suspense fallback={loading}><QualityShot onClose={() => setShot(false)} /></Suspense>}
               {modelErrors.length > 0 && (
                 <div className="model-error" data-testid="model-error" role="alert">
                   <span>Не загрузились модели: {modelErrors.map((id) => techItem(id)?.name ?? id).join(', ')}.</span>

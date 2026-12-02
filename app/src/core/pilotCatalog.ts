@@ -1,11 +1,13 @@
 import type { CatalogItem } from './types'
 
+const BASE = import.meta.env.BASE_URL
+
 /** Пробные реальные модели этапа 4 (CC0, Poly Haven), см. ASSETS.md. Не утверждённый ассортимент (D-07). */
 const pilot = (
   id: string, name: string, category: string, widthCm: number, depthCm: number, heightCm: number, source: string,
 ): CatalogItem => ({
   id, version: 1, name, category, roomTypes: ['living', 'kitchenLiving'], widthCm, depthCm, heightCm, layer: 'item', mount: 'floor',
-  modelUrl: `/models-test/${id}/${id}.gltf`, previewUrl: `/previews/${id}.png`, license: 'CC0', source,
+  modelUrl: `${BASE}models-test/${id}/${id}.gltf`, previewUrl: `${BASE}previews/${id}.png`, license: 'CC0', source,
 })
 
 // Габариты — по данным файлов (проверяются тестом models.test.ts), округлены до целых см.
